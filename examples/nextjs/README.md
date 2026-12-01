@@ -36,9 +36,8 @@ the front-end usage is unchanged — only the data source differs.
 - **Same contract as the PHP example.** The response shape is identical, so
   everything documented in the main [README](../../README.md#json-structure)
   applies.
-- **Escaping.** `sayt.js` renders titles and descriptions with `innerHTML`, so
-  the route HTML-escapes any user-supplied text it echoes back (the query) and
-  URL-encodes it inside links. Do the same for any user data you return.
+- **Escaping.** `sayt.js` escapes titles and descriptions itself, so the route
+  returns plain text and only URL-encodes the query inside links.
 - **CORS.** The route sends `Access-Control-Allow-Origin: *` so a demo page on a
   different host can call it. If your page and API share an origin, you can
   remove those headers.

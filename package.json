@@ -1,19 +1,21 @@
 {
   "name": "sayt.js",
-  "version": "1.0.0",
-  "description": "Dependency-free vanilla JavaScript search-as-you-type / autocomplete plugin with sections, images, descriptions, links, and keyboard navigation.",
+  "version": "2.0.0",
+  "description": "Dependency-free search-as-you-type dropdown with sections, images, links, keyboard and screen reader support.",
   "main": "sayt.js",
+  "types": "sayt.d.ts",
   "style": "sayt.css",
   "files": [
     "sayt.js",
     "sayt.css",
-    "demo-data.js",
+    "sayt.d.ts",
     "sayt-json.php",
     "examples",
     "MIT-LICENSE.txt",
     "README.md"
   ],
   "scripts": {
+    "test": "node --test test/",
     "demo": "python3 -m http.server 8765"
   },
   "keywords": [
@@ -36,5 +38,8 @@
   },
   "bugs": {
     "url": "https://github.com/someguy9/sayt.js/issues"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
   }
 }

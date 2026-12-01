@@ -14,9 +14,9 @@ const countries = [
   "Anguilla", "Antarctica", "Antigua and Barbuda", "Argentina", "Armenia",
   "Aruba", "Australia", "Austria", "Azerbaijan", "Bahamas", "Bahrain",
   "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bermuda",
-  "Bhutan", "Bolivia", "Botswana", "Brazil", "Brunei Darussalam", "Bulgaria",
+  "Bhutan", "Bolivia", "Botswana", "Brazil", "Brunei", "Bulgaria",
   "Cambodia", "Cameroon", "Canada", "Chile", "China", "Colombia", "Costa Rica",
-  "Croatia (Hrvatska)", "Cuba", "Cyprus", "Czech Republic", "Denmark",
+  "Croatia", "Cuba", "Cyprus", "Czechia", "Denmark",
   "Dominican Republic", "Ecuador", "Egypt", "El Salvador", "Estonia",
   "Ethiopia", "Fiji", "Finland", "France", "Germany", "Ghana", "Greece",
   "Greenland", "Guatemala", "Honduras", "Hong Kong", "Hungary", "Iceland",
@@ -26,24 +26,12 @@ const countries = [
   "Mexico", "Monaco", "Mongolia", "Morocco", "Nepal", "Netherlands",
   "New Zealand", "Nicaragua", "Nigeria", "Norway", "Oman", "Pakistan", "Panama",
   "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Puerto Rico",
-  "Qatar", "Romania", "Russian Federation", "Saudi Arabia", "Senegal",
+  "Qatar", "Romania", "Russia", "Saudi Arabia", "Senegal",
   "Singapore", "Slovenia", "South Africa", "Spain", "Sri Lanka", "Sweden",
-  "Switzerland", "Taiwan, Province of China", "Thailand", "Tunisia", "Turkey",
+  "Switzerland", "Taiwan", "Thailand", "Tunisia", "Türkiye",
   "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States",
   "Uruguay", "Uzbekistan", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"
 ];
-
-// sayt renders titles/descriptions via innerHTML, so HTML-escape any
-// user-supplied text echoed back into the response.
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (ch) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  }[ch]));
-}
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -53,34 +41,25 @@ export async function GET(request) {
   const matches = query
     ? countries
         .filter((country) => country.toLowerCase().includes(needle))
-        .slice(0, 3)
+        .slice(0, 5)
         .map((title) => ({ title }))
     : [];
 
-  const safeQuery = escapeHtml(query);
+  // sayt.js escapes titles and descriptions itself, so send plain text. Only
+  // URLs need encoding here.
   const urlQuery = encodeURIComponent(query);
 
   const data = [
+    { section: { title: "Countries", limit: 5 }, data: matches },
     {
-      section: { title: "Countries (dynamic)", num: String(matches.length), limit: "3" },
-      data: matches,
-    },
-    {
-      section: { title: "Search Engines (semi dynamic)", num: "3", limit: "3" },
+      section: { title: "Search the web" },
       data: [
         {
-          title: `Google Search for ${safeQuery}`,
+          title: `Search Google for "${query}"`,
           url: `https://www.google.com/search?q=${urlQuery}`,
-          description: "Open a google search for this term",
+          description: "Opens Google in this tab",
         },
-        {
-          title: `Bing Search for ${safeQuery}`,
-          url: `https://www.bing.com/search?q=${urlQuery}`,
-        },
-        {
-          title: `Yahoo Search for ${safeQuery} (onclick example)`,
-          onclick: 'alert("Example onclick event.")',
-        },
+        { title: `Search Bing for "${query}"`, url: `https://www.bing.com/search?q=${urlQuery}` },
       ],
     },
   ];

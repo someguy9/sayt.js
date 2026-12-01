@@ -1,52 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <title>sayt.js - Javascript plugin for Searching as you Type</title>
-        <meta name="description" content="Demo for sayt.js a javascript plugin for showing search results as you type.">
-        <meta name="viewport" content="width=device-width">
-        
-        <style>
-        	body{color: #8486A1;text-shadow: 0 1px 0 rgba(0,0,0,.1);background-color:#e6e6e6;font-size:14px;font-family:helvetica, arial, sans-serif;margin: 0;padding: 0;}
-        	.content{margin:60px auto; width:450px;text-align:center;}
-        	.content .slogan {margin-top:0;}
-        	.content input {border:0;font-size:16px;padding:14px 16px;box-shadow: 0 1px 0 rgba(0,0,0,.1);box-sizing: border-box;}
-        	.content a {text-decoration: none;color: #3498db}
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>sayt.js: search as you type, no dependencies</title>
+    <meta name="description" content="sayt.js is a tiny, dependency-free search-as-you-type dropdown. Mix sections, images and links, use any backend or none, with keyboard and screen reader support.">
+    <link rel="canonical" href="https://someguy9.github.io/sayt.js/">
+    <link rel="icon" href="demo/favicon.svg" type="image/svg+xml">
+    <meta name="theme-color" content="#f6f3ea" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0f1611" media="(prefers-color-scheme: dark)">
+    <meta property="og:title" content="sayt.js: search as you type">
+    <meta property="og:description" content="A tiny, dependency-free search-as-you-type dropdown with sections, images and keyboard support.">
+    <meta property="og:url" content="https://someguy9.github.io/sayt.js/">
+    <link rel="preload" href="demo/allo.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="sayt.css">
+    <style>
+        /* Allo (OFL-1.1, allo.joshpuckett.me), license in demo/ALLO-OFL.txt. Same files as drawne.com. */
+        @font-face { font-family: "Allo"; src: url("demo/allo.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+        @font-face { font-family: "Allo Fallback"; src: local("Arial"); size-adjust: 102.95%; ascent-override: 94.1%; descent-override: 23.43%; line-gap-override: 0%; }
 
-        	@media (max-width:451px) {
-        		.content{width: auto;}
-        		.content input {width: 100%;}
-        	}
-        </style>
-    </head>
-    <body>
-       
-    <div class="content">
-    	<a href="https://github.com/someguy9/sayt.js" title="sayt.js"><img src="sayt-logo.svg" alt="sayt.js logo"/></a>
-	    <p class="slogan">a Javascript plugin for searching as you type</p>
-	    <form action="" method="get">
-			<input class="search-box" name="query" id="example-box" size="48" placeholder="Type a country for example..." />
-		</form>
-		<p><a href="https://github.com/someguy9/sayt.js" title="sayt.js">Documentation & Download on Github</a></p>
+        /* drawne.com "Vermont Fall" palette. */
+        :root {
+            color-scheme: light dark;
+            --bg: #f6f3ea;
+            --surface: #fffdf6;
+            --text: #2f3a31;
+            --heading: #16251a;
+            --link: #1f5a3a;
+            --button: #a8431a;
+            --on-accent: #fff;
+            --muted: #5c6a5a;
+            --border: #e1dccb;
+            --input-border: #7d8a78;
+            --code-bg: #ece8db;
+            --ink-rgb: 22 37 26;
+            --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f1611;
+                --surface: #172019;
+                --text: #d7e0d3;
+                --heading: #f2f5ee;
+                --link: #8ccfa5;
+                --button: #ec8a45;
+                --on-accent: #0f1611;
+                --muted: #98a894;
+                --border: #2a362c;
+                --input-border: #6f806d;
+                --code-bg: #1d271f;
+                --surface-raised: #1c2820;
+                --ink-rgb: 0 0 0;
+            }
+        }
 
-    	<p>Enjoy this script? <a href="https://buymeacoffee.com/someguy" title="Donate">Buy me a coffee</a></p>
-    </div>
-		<script src="sayt.js"></script>
-		<script src="demo-data.js"></script>
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 1.0625rem/1.65 "Allo", "Allo Fallback", system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        ::selection { background: color-mix(in srgb, var(--button) 30%, transparent); }
+        a { color: var(--link); text-underline-offset: 0.15em; }
+        :focus-visible { outline: 2px solid var(--button); outline-offset: 2px; }
 
-		<script>
-		// This demo is fully self-contained: `src` is a function (defined in
-		// demo-data.js) that filters a local list, so it runs on any static host
-		// such as GitHub Pages with no backend.
-		//
-		// To use a real backend instead, point `src` at a URL that returns the
-		// same JSON (see sayt-json.php or examples/nextjs):
-		//   src: '/path/to/sayt-json.php'
-		sayt( document.querySelector('.search-box'), {
-			src: window.saytDemoSearch,
-			showSectionHeadings: true,
-			includeCSS: true
-		});
-		</script>
-    </body>
+        main { max-width: 710px; margin: 0 auto; padding: 64px 40px 40px; }
+        h1 { margin: 0 0 8px; }
+        .logo {
+            display: block;
+            width: 171px;
+            height: 83px;
+            background: var(--heading);
+            -webkit-mask: url("demo/logo.svg") center / contain no-repeat;
+            mask: url("demo/logo.svg") center / contain no-repeat;
+        }
+        .lead { margin: 0 0 32px; color: var(--text); font-size: 1.25rem; line-height: 1.5; text-wrap: pretty; }
+        h2 { margin: 48px 0 14px; color: var(--heading); font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.01em; }
+
+        /* Search field. sayt positions its box against the input's offset parent. */
+        .field { position: relative; }
+        .field label { display: block; margin-bottom: 6px; color: var(--heading); font-size: 0.875rem; font-weight: 500; }
+        .field input {
+            width: 100%;
+            padding: 14px 16px 14px 46px;
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%237d8a78' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='9' cy='9' r='6.25'/%3E%3Cpath d='m13.75 13.75 3.5 3.5'/%3E%3C/svg%3E") 16px center no-repeat;
+            color: var(--heading);
+            font: inherit;
+            font-size: 1.125rem;
+            transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+        }
+        .field input::placeholder { color: var(--muted); opacity: 1; }
+        .field input:focus { outline: none; border-color: var(--button); box-shadow: 0 0 0 3px color-mix(in srgb, var(--button) 22%, transparent); }
+        .field input::-webkit-search-cancel-button { display: none; }
+        .hint { margin: 10px 0 0; color: var(--muted); font-size: 0.875rem; }
+        kbd {
+            display: inline-block;
+            min-width: 1.6em;
+            padding: 0 5px;
+            border: 1px solid var(--border);
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            background: var(--surface);
+            color: var(--text);
+            font: 0.8125rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+            text-align: center;
+        }
+
+        /* The dropdown in this site's palette: everything below is just --sayt-* variables. */
+        .sayt-box {
+            --sayt-bg: var(--surface-raised, var(--surface));
+            --sayt-text: var(--heading);
+            --sayt-muted: var(--muted);
+            --sayt-active: color-mix(in srgb, var(--button) 12%, var(--sayt-bg));
+            --sayt-mark: color-mix(in srgb, var(--button) 24%, transparent);
+            --sayt-shadow: 0 0 0 1px var(--border), 0 2px 4px rgb(var(--ink-rgb) / 0.06), 0 14px 36px rgb(var(--ink-rgb) / 0.14);
+        }
+
+        .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 32px; }
+        .button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: var(--button);
+            color: var(--on-accent);
+            font-size: 0.9375rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 160ms var(--ease-out);
+        }
+        .button:active { transform: scale(0.97); }
+        .actions a:not(.button) { font-size: 0.9375rem; }
+
+        .code { overflow: hidden; border-radius: 12px; background: var(--code-bg); }
+        .code-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 10px 8px 20px;
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.8125rem;
+        }
+        pre {
+            margin: 0;
+            padding: 16px 20px 18px;
+            overflow-x: auto;
+            color: var(--heading);
+            font: 0.875rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+        pre .c { color: var(--muted); }
+        .copy {
+            padding: 4px 12px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--text);
+            font: inherit;
+            font-size: 0.8125rem;
+            cursor: pointer;
+            transition: transform 160ms var(--ease-out);
+        }
+        .copy:active { transform: scale(0.96); }
+
+        ul.features { margin: 0; padding-left: 1.2em; }
+        ul.features li { margin: 6px 0; }
+        ul.features li::marker { color: var(--muted); }
+        :not(pre) > code { padding: 1px 5px; border-radius: 5px; background: var(--code-bg); font: 0.875em ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        footer { max-width: 710px; margin: 0 auto; padding: 24px 40px 56px; color: var(--muted); font-size: 0.9375rem; }
+        footer p { margin: 0; padding-top: 24px; border-top: 1px solid var(--border); }
+        footer a { color: inherit; }
+
+        @media (hover: hover) and (pointer: fine) {
+            .button:hover { background: color-mix(in srgb, var(--button) 88%, var(--heading)); }
+            .copy:hover { border-color: var(--input-border); }
+        }
+        @media (max-width: 600px) {
+            main { padding: 40px 20px 32px; }
+            footer { padding: 16px 20px 40px; }
+            .logo { width: 140px; height: 68px; }
+            .lead { font-size: 1.125rem; }
+            .hint .keys { display: none; }
+            pre { font-size: 0.8125rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1><span class="logo" role="img" aria-label="sayt.js"></span></h1>
+        <p class="lead">Search results that show up as you type, with sections, images and links in one dropdown. No dependencies, under 5&nbsp;KB gzipped.</p>
+
+        <form class="field" role="search" onsubmit="event.preventDefault()">
+            <label for="demo-search">Try it</label>
+            <input type="search" name="q" id="demo-search" placeholder="Search countries, docs, photos" enterkeyhint="search" spellcheck="false">
+        </form>
+        <p class="hint">Try “uni”, “japan” or “css”.<span class="keys"> <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to pick, <kbd>Esc</kbd> to close.</span></p>
+
+        <div class="actions">
+            <a class="button" href="https://github.com/someguy9/sayt.js">Get it on GitHub</a>
+            <a href="https://github.com/someguy9/sayt.js/archive/refs/heads/master.zip">Download zip</a>
+        </div>
+
+        <h2>Add it to a page</h2>
+        <div class="code">
+            <div class="code-head"><span>HTML</span><button class="copy" type="button" data-copy="snippet" aria-live="polite">Copy</button></div>
+<pre id="snippet"><code>&lt;link rel="stylesheet" href="sayt.css"&gt;
+&lt;script src="sayt.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  sayt(document.querySelector('#search'), {
+    src: '/search' <span class="c">// a URL that returns JSON, or a function</span>
+  });
+&lt;/script&gt;</code></pre>
+        </div>
+
+        <h2>What you get</h2>
+        <ul class="features">
+            <li>Mixed results: group them into sections and add images, descriptions and links.</li>
+            <li>Any backend, or none. <code>src</code> is a URL or a function, so this page filters a list in the browser.</li>
+            <li>Keyboard and screen reader support from a real ARIA combobox.</li>
+            <li>Themeable with a handful of CSS variables. This page uses them, dark mode included.</li>
+        </ul>
+    </main>
+
+    <footer>
+        <p>Made by <a href="https://drawne.com/">Andy Feliciotti</a>. MIT licensed. Like it? <a href="https://buymeacoffee.com/someguy">Buy me a coffee</a>.</p>
+    </footer>
+
+    <script src="sayt.js"></script>
+    <script src="demo/demo-data.js"></script>
+    <script>
+        // src is a function here (see demo/demo-data.js), so the demo runs on any
+        // static host. A real site would usually use a URL: src: '/search'.
+        const input = document.querySelector('#demo-search');
+        sayt(input, {
+            src: window.saytDemoSearch,
+            showSectionHeadings: true,
+            minChars: 1
+        });
+
+        // "/" jumps to the search box, like most sites with search.
+        document.addEventListener('keydown', (e) => {
+            if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) {
+                e.preventDefault();
+                input.focus();
+            }
+        });
+
+        document.querySelectorAll('[data-copy]').forEach((button) => {
+            button.addEventListener('click', () => {
+                navigator.clipboard.writeText(document.getElementById(button.dataset.copy).textContent).then(() => {
+                    button.textContent = 'Copied';
+                    setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+                });
+            });
+        });
+    </script>
+</body>
 </html>
