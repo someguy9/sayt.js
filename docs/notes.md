@@ -13,5 +13,5 @@
 ## Demo (`index.html`, `demo/`)
 - Styled with drawne.com's "Vermont Fall" tokens (see ~/WebDev/drawne/docs/design.md) and Allo (OFL, copied from drawne with its license in `demo/`).
 - The dropdown is themed only through `--sayt-*` variables, which doubles as the styling example.
-- Country names come from `Intl.DisplayNames`, so the list doesn't go stale. Photo thumbnails are Unsplash URLs sized `w=88` (2x of 44px).
+- Country names come from `Intl.DisplayNames`, so the list doesn't go stale. Photos are Andy's own Unsplash shots (unsplash.com/@someguy); image IDs come from each photo page's og:image (the profile page mixes in blur placeholders). Thumbnails are sized `w=88` (2x of 44px).
 - `demo/logo.svg` and `demo/favicon.svg` are generated from the path in `sayt-logo.svg` (solid fill, no gradient). The README still uses the gradient original.

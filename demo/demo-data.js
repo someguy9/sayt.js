@@ -32,14 +32,18 @@
         { title: 'Backend examples', url: docs + 'backend-examples', description: 'PHP, Next.js, or no backend at all.', keywords: 'php nextjs server api' }
     ];
 
-    // Thumbnails are requested at 2x the 44px they display at.
+    // Andy's own photos (unsplash.com/@someguy). Thumbnails are requested at
+    // 2x the 44px they display at.
     const photo = (id) => 'https://images.unsplash.com/photo-' + id + '?w=88&h=88&fit=crop&auto=format&q=70';
     const photos = [
-        { title: 'Palm trees from above, Los Angeles', image: photo('1570658379397-89d15db1b0de'), url: 'https://unsplash.com/photos/z2fkN9iVg5Y', description: 'Drone shot, United States', keywords: 'california usa united states drone' },
-        { title: 'U.S. Capitol, Washington', image: photo('1574365379583-54937ea00cb8'), url: 'https://unsplash.com/photos/EmSWJzRYxG0', description: 'Architecture, United States', keywords: 'dc usa united states building' },
-        { title: 'Cherry blossom trees', image: photo('1618020298919-50f9d16f67b8'), url: 'https://unsplash.com/photos/6dlG3Te05kQ', description: 'Spring by the water', keywords: 'spring flowers pink japan' },
-        { title: 'Night road time-lapse', image: photo('1625672168318-cb3ceb43ea39'), url: 'https://unsplash.com/photos/1S9-KoIg4l0', description: 'Long exposure', keywords: 'car lights highway' },
-        { title: 'iPhone on a desk', image: photo('1633029816532-99d4bc2d9f4e'), url: 'https://unsplash.com/photos/Q38BCLg2RIY', description: 'Product shot', keywords: 'phone apple tech' }
+        { title: 'U.S. Capitol in the fall', image: photo('1733183653125-b144d91fb9e1'), url: 'https://unsplash.com/photos/coNsWnzgcXY', description: 'Washington, D.C.', keywords: 'dc usa united states autumn leaves building' },
+        { title: 'Gateway Arch reflected in a pond', image: photo('1698621643294-73a54d19bcde'), url: 'https://unsplash.com/photos/njGcNg7x1gY', description: 'St. Louis, Missouri', keywords: 'usa united states fall autumn monument' },
+        { title: 'Photographer at Union Station', image: photo('1731895652807-232a86184e28'), url: 'https://unsplash.com/photos/ikMoAPVg29c', description: 'St. Louis, Missouri', keywords: 'usa united states camera canon fall autumn' },
+        { title: 'Fern leaf in the dark', image: photo('1698934294883-2dfaf5a538f3'), url: 'https://unsplash.com/photos/7LWG2hQx9lo', description: 'Hoh Rainforest, Olympic National Park', keywords: 'washington usa united states plant nature forest' },
+        { title: 'Heart in yellow ginkgo leaves', image: photo('1700151681046-c5bf81243534'), url: 'https://unsplash.com/photos/FzhcxODpICE', description: 'A rainy fall day', keywords: 'autumn love leaves bricks' },
+        { title: 'Ginkgo leaves after the rain', image: photo('1700151817218-b4243b70fc83'), url: 'https://unsplash.com/photos/Dt7C--Dm9OA', description: 'Autumn on the ground', keywords: 'fall yellow water droplets' },
+        { title: 'Department of Education building', image: photo('1732721093883-fe195a95cc07'), url: 'https://unsplash.com/photos/YoX2pfRnTn4', description: 'Brutalist architecture, Washington, D.C.', keywords: 'dc usa united states government' },
+        { title: 'White government building', image: photo('1733282218946-979cd67ec354'), url: 'https://unsplash.com/photos/cv2LzS0UQmU', description: 'Classical architecture, clear sky', keywords: 'landmark columns' }
     ];
 
     // Best matches first: names that start with the query, then names with a
@@ -52,7 +56,7 @@
                 const rank = title.startsWith(q) ? 0
                     : (' ' + title).includes(' ' + q) ? 1
                     : title.includes(q) ? 2
-                    : (item.keywords || '').includes(q) ? 3
+                    : ((item.description || '') + ' ' + (item.keywords || '')).toLowerCase().includes(q) ? 3
                     : -1;
                 return { item, rank };
             })
@@ -66,7 +70,7 @@
         return [
             { section: { title: 'Countries' }, data: find(countries, query, 4) },
             { section: { title: 'Docs' }, data: find(pages, query, 3) },
-            { section: { title: 'Photos' }, data: find(photos, query, 3) }
+            { section: { title: 'Photos by Andy' }, data: find(photos, query, 3) }
         ];
     };
 })();
